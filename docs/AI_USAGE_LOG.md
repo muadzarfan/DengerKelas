@@ -58,6 +58,10 @@ This log begins with the Step 1 planning/setup assistance. Update it during deve
 | Repository/user changes | Fetched and fast-forwarded the user's 2020553 ignore update. Kept docs/ and PromptDengarKelas.md exclusions. At audit completion, patches and new evidence were local. The user subsequently explicitly requested publication of the audit fixes, documentation and status; only the selected audit folder is added despite docs/ being ignored. Raw audio/weights/checkpoints/caches and private prompts remain excluded. No destructive cleanup occurred. |
 | Human review | User should review the consolidated progress, code fixes and future compute/study decisions. Administrative course confirmation and listening review have not been invented or marked completed. |
 
+## LSTM coursework experiment — 2026-11-26
+
+Codex helped implement the LSTM training script, run the experiment on the existing Indonesian FLEURS splits, and draft the five sections of the coursework README. The source, validation metrics, and data preparation instructions are linked from [README.md](../README.md). The results came from a local CPU run with seed 42. Student review of the code, metrics, and explanation is still pending.
+
 ## Fields for the next contribution
 
 For each later AI-assisted contribution, add date, tool/model, purpose, concise prompt summary, output used, exact files/code/report portions affected, how the student verified correctness, changes/rejections after review, and whether any claim or result needs independent evidence. Never use generated text as user feedback or experimental results.
