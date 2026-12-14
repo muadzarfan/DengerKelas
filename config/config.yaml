@@ -1,7 +1,31 @@
-model_path: data/checkpoints/whisper-small-ct2
-device: cpu
-compute_type: int8
-language: id
-initial_seconds: 3.0
-update_seconds: 2.0
-stabilize_captions: true
+demo:
+  model_path: outputs/models/whisper-small-ct2
+  device: cpu
+  compute_type: int8
+  language: id
+  initial_seconds: 3.0
+  update_seconds: 2.0
+  stabilize_captions: true
+
+data:
+  fleurs_root: data/raw/fleurs
+  processed_root: data/processed
+  noise:
+    train: data/raw/demand/OOFFICE/ch01.wav
+    validation: data/raw/demand/OHALLWAY/ch01.wav
+    test: data/raw/demand/PCAFETER/ch01.wav
+
+training:
+  pretrained_path: outputs/models/whisper-tiny
+  seed: 20261025
+  cpu_threads: 4
+  epochs: 4
+  batch_size: 4
+  gradient_accumulation: 4
+  weight_decay: 0.01
+  warmup_ratio: 0.05
+  max_grad_norm: 1.0
+  profiles:
+    B: {learning_rate: 0.00001, augment: false}
+    E1: {learning_rate: 0.000005, augment: false}
+    E2: {learning_rate: 0.00001, augment: true}

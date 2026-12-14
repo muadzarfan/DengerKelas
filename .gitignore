@@ -11,7 +11,7 @@ venv/
 .env
 .env.*
 !.env.example
-configs/*.local.json
+config/*.local.yaml
 
 # Data, recordings, generated audio, and model weights
 data/raw/**
@@ -19,7 +19,6 @@ data/raw/**
 data/processed/**
 !data/processed/.gitkeep
 data/checkpoints/**
-!data/checkpoints/.gitkeep
 *.wav
 *.mp3
 *.flac
@@ -37,7 +36,6 @@ hf_cache/
 wandb/
 mlruns/
 results/**
-!results/.gitkeep
 outputs/**
 !outputs/models/
 !outputs/models/.gitkeep

@@ -29,9 +29,19 @@ B punya WER paling rendah pada audio bersih dan 15 dB. E2 punya WER paling renda
 
 - [`app/`](app/README.md) — cara menjalankan demo, alur mikrofon, dan unduhan transkrip.
 - [`src/`](src) — pemuatan data, model, training, dan evaluasi.
-- [`config/`](config) dan [`configs/`](configs) — pengaturan demo dan eksperimen.
+- [`config/`](config) — pengaturan demo, data, dan profil eksperimen.
 - [`notebooks/`](notebooks) — notebook eksplorasi dan eksperimen.
 - [`outputs/`](outputs) — folder untuk model lokal, log, dan plot.
 - [`report/`](report/README.md) — tempat PDF laporan dan presentasi.
 
-Panduan menjalankan website ada di [README aplikasi](app/README.md). Untuk mengulang eksperimen, pasang `requirements.txt`, lalu ikuti [persiapan data](data/README.md).
+Panduan menjalankan website ada di [README aplikasi](app/README.md).
+
+Siapkan data dan model Whisper Tiny sesuai [panduan data](data/README.md). Setelah itu jalankan training dan evaluasi dengan Python 3.12 dari root repo.
+
+```powershell
+python -m src.train --profile B
+$best = Get-Content outputs/models/B/best.json -Raw | ConvertFrom-Json
+python -m src.evaluate --checkpoint "outputs/models/B/$($best.checkpoint)"
+```
+
+Pilih profil `E1` atau `E2` untuk eksperimen lainnya. Checkpoint dengan WER validation terendah tercatat di `outputs/models/<profil>/best.json`. Gunakan path checkpoint tersebut untuk evaluasi model terbaik.
