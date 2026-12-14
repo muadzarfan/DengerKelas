@@ -23,8 +23,11 @@ class Settings:
     max_session_seconds: float = 300.0
     energy_threshold: float = 0.003
     sample_rate: int = 16000
+    stabilize_captions: bool = True
 
     def __post_init__(self):
+        if type(self.stabilize_captions) is not bool:
+            raise ValueError("stabilize_captions must be true or false")
         if not (0 < self.overlap_seconds < self.window_seconds < self.max_audio_seconds):
             raise ValueError("Require 0 < overlap < window < maximum audio storage")
         if not (0 < self.initial_seconds <= self.window_seconds and self.update_seconds > 0):
@@ -44,9 +47,22 @@ class Settings:
 
 def load_settings(path=None):
     path = Path(path or os.environ.get("DENGERKELAS_CONFIG", ROOT / "configs/streaming.json"))
-    data = json.loads(path.read_text(encoding="utf-8"))
+    contents = path.read_text(encoding="utf-8")
+    if path.suffix.lower() in (".yaml", ".yml"):
+        from yaml import safe_load
+
+        data = safe_load(contents)
+    else:
+        data = json.loads(contents)
+    if not isinstance(data, dict):
+        raise ValueError("Streaming config must contain a mapping")
     for key in ("model_path", "device", "compute_type"):
         value = os.environ.get("DENGERKELAS_" + key.upper())
         if value:
             data[key] = value
+    stabilization = os.environ.get("DENGERKELAS_STABILIZE_CAPTIONS")
+    if stabilization is not None:
+        if stabilization not in ("0", "1"):
+            raise ValueError("DENGERKELAS_STABILIZE_CAPTIONS must be 0 or 1")
+        data["stabilize_captions"] = stabilization == "1"
     return Settings(**data)

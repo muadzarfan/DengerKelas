@@ -14,8 +14,10 @@ venv/
 configs/*.local.json
 
 # Data, recordings, generated audio, and model weights
-data/raw/
-data/processed/
+data/raw/**
+!data/raw/.gitkeep
+data/processed/**
+!data/processed/.gitkeep
 data/checkpoints/**
 !data/checkpoints/.gitkeep
 *.wav
@@ -36,9 +38,16 @@ wandb/
 mlruns/
 results/**
 !results/.gitkeep
-outputs/
+outputs/**
+!outputs/models/
+!outputs/models/.gitkeep
+!outputs/logs/
+!outputs/logs/.gitkeep
+!outputs/plots/
+!outputs/plots/.gitkeep
 dist/
 build/
 
 docs/
+reports/
 PromptDengarKelas.md

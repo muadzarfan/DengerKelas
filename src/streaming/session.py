@@ -9,11 +9,11 @@ import numpy as np
 import psutil
 from .audio import StreamResampler
 from .config import ROOT
-from .transcript import Transcript
+from .transcript import AgreementTranscript, Transcript
 
 
 class Session:
-    def __init__(self, backend, settings, input_rate, log_dir=None, source="microphone"):
+    def __init__(self, backend, settings, input_rate, log_dir=None, source="microphone", *, persist_log=True):
         self.id = uuid.uuid4().hex
         self.settings, self.backend = settings, backend
         self.resampler = StreamResampler(input_rate)
@@ -22,7 +22,7 @@ class Session:
         self.parts = deque()
         self.base = self.total = self.cursor = self.decoded = 0
         self.max_buffer = 0
-        self.transcript = Transcript()
+        self.transcript = AgreementTranscript() if settings.stabilize_captions else Transcript()
         self.capturing, self.processing = True, False
         self.stop_requested = self.cancelled = self.done = False
         self.error = None
@@ -34,9 +34,11 @@ class Session:
         self.events = deque(maxlen=2000)
         self.process = psutil.Process()
         self.log_dir = Path(log_dir or ROOT / "results/step2")
-        self.log_dir.mkdir(parents=True, exist_ok=True)
         self.log_path = self.log_dir / f"{self.id}.jsonl"
-        self.log_handle = self.log_path.open("w", encoding="utf-8", buffering=1)
+        self.log_handle = None
+        if persist_log:
+            self.log_dir.mkdir(parents=True, exist_ok=True)
+            self.log_handle = self.log_path.open("w", encoding="utf-8", buffering=1)
         self.log("session_start", source=source, input_rate=input_rate, config=settings.to_dict())
         self.worker = threading.Thread(target=self._run, name="DengerKelas-ASR", daemon=True)
         self.worker.start()
@@ -45,7 +47,7 @@ class Session:
         row = {"event": event, "session": self.id, "t": time.perf_counter() - self.started, **values}
         with self.log_lock:
             self.events.append(row)
-            if not self.log_handle.closed:
+            if self.log_handle is not None and not self.log_handle.closed:
                 self.log_handle.write(json.dumps(row, ensure_ascii=False) + "\n")
 
     def push(self, samples):
@@ -103,7 +105,8 @@ class Session:
         if self.worker.is_alive():
             raise RuntimeError("Previous decoder is still finishing; wait before starting a new session")
         with self.log_lock:
-            self.log_handle.close()
+            if self.log_handle is not None:
+                self.log_handle.close()
 
     def _trim(self, new_base):
         remove = new_base - self.base

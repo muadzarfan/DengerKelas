@@ -7,7 +7,7 @@ import numpy as np
 from src.streaming.audio import normalize_mono, StreamResampler
 from src.streaming.config import Settings, ROOT
 from src.streaming.session import Session
-from src.streaming.transcript import Transcript, Word
+from src.streaming.transcript import AgreementTranscript, Transcript, Word
 
 
 def wait_for(predicate, timeout=3):
@@ -63,6 +63,26 @@ class TranscriptTests(unittest.TestCase):
         t.finish()
         self.assertEqual(t.snapshot()["history"], "ya ya lagi lagi")
         self.assertEqual(t.snapshot()["partial"], "")
+
+    def test_agreed_prefix_locks_and_disagreement_stays_editable(self):
+        transcript = AgreementTranscript()
+        transcript.update([Word(0, .4, " halo"), Word(.5, .9, " pagi")], 0)
+        self.assertEqual(transcript.snapshot(), {"history": "", "partial": "halo pagi"})
+        transcript.update([Word(.02, .41, " halo"), Word(.5, .9, " siang")], 0)
+        self.assertEqual(transcript.snapshot(), {"history": "halo", "partial": "siang"})
+        transcript.update([Word(.03, .42, " hallo"), Word(.5, .9, " siang")], 0)
+        self.assertEqual(transcript.snapshot(), {"history": "halo siang", "partial": ""})
+
+    def test_timestamp_shift_does_not_duplicate_locked_word_or_remove_later_repetition(self):
+        transcript = AgreementTranscript()
+        for _ in range(2):
+            transcript.update([Word(.05, .25, " ya")], 0)
+        transcript.update([Word(.19, .39, " ya"), Word(.44, .64, " ya")], 0)
+        self.assertEqual(transcript.snapshot(), {"history": "ya", "partial": "ya"})
+        transcript.advance(.7)
+        transcript.update([Word(.8, 1.1, " lagi")], .7)
+        transcript.finish()
+        self.assertEqual(transcript.snapshot(), {"history": "ya ya lagi", "partial": ""})
 
 
 class SessionTests(unittest.TestCase):
@@ -120,6 +140,15 @@ class SessionTests(unittest.TestCase):
         self.assertEqual(b.snapshot()["history"],"")
         self.assertEqual(b.snapshot()["partial"],"")
         b.close()
+
+    def test_hosted_session_can_keep_caption_events_in_memory_only(self):
+        session = Session(FakeASR(), self.settings, 16000, self.tmp.name,
+                          "hosted_test", persist_log=False)
+        session.push(np.ones(4800, np.float32) * .1)
+        session.close()
+        self.assertTrue(session.snapshot()["history"])
+        self.assertTrue(any(e["event"] == "transcript_emitted" for e in session.events))
+        self.assertFalse(session.log_path.exists())
 
     def test_silence_gate_and_failure_cleanup(self):
         backend=FakeASR()

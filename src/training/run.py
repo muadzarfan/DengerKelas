@@ -128,9 +128,15 @@ def run(config_path, allow_experiment=False, resume=None, output=None):
         raise
 
 
-if __name__=='__main__':
-    p=argparse.ArgumentParser()
-    p.add_argument('--config',required=True); p.add_argument('--allow-experiment',action='store_true')
-    p.add_argument('--resume'); p.add_argument('--output')
-    args=p.parse_args()
-    run(args.config,args.allow_experiment,args.resume,args.output)
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--config', required=True)
+    parser.add_argument('--allow-experiment', action='store_true')
+    parser.add_argument('--resume')
+    parser.add_argument('--output')
+    args = parser.parse_args()
+    run(args.config, args.allow_experiment, args.resume, args.output)
+
+
+if __name__ == '__main__':
+    main()
