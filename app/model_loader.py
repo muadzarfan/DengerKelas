@@ -132,6 +132,28 @@ class Transcript:
     def snapshot(self):
         return {"history": self.text(self.history), "partial": self.text(self.active)}
 
+    def paragraphs(self):
+        """Group final words by pause or length on the recorded audio timeline."""
+        paragraphs = []
+        group = []
+
+        def append_group():
+            text = self.text(group)
+            if text:
+                seconds = max(0, int(group[0].start))
+                if paragraphs:
+                    seconds = max(seconds, paragraphs[-1]["seconds"])
+                paragraphs.append({"seconds": seconds, "text": text})
+
+        for word in self.history:
+            if group and (word.start - group[-1].end >= 2 or word.start - group[0].start >= 20):
+                append_group()
+                group = []
+            if word.text.strip() or group:
+                group.append(word)
+        append_group()
+        return paragraphs
+
 
 class AgreementTranscript(Transcript):
     """Lock the shared prefix of successive decodes, with timestamp checks."""
@@ -449,4 +471,5 @@ class Session:
                     "lag_seconds": (self.total - self.decoded) / 16000,
                     "processing_seconds": self.last_decode_seconds,
                     "buffer_seconds": (self.total - self.base) / 16000,
+                    **({"paragraphs": self.transcript.paragraphs()} if self.done and not self.error else {}),
                     **self.transcript.snapshot()}

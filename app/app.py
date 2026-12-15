@@ -324,7 +324,7 @@ INTERFACE_HTML = r'''<!doctype html>
     </section>
     <article class="dk-reader" id="dk-reader" aria-labelledby="dk-reader-title" hidden>
       <h2 id="dk-reader-title" tabindex="-1">Hasil transkripsi</h2>
-      <p id="dk-result-text"></p>
+      <div id="dk-result-text"></div>
     </article>
   </div>
 
@@ -520,6 +520,9 @@ INTERFACE_CSS = r'''body { margin: 0; background: #f7f2ea; }
 }
 .dk-reader h2 { margin: 0 0 .9rem; font-size: 1.45rem; }
 .dk-reader p { margin: 0; font-size: clamp(1.03rem, 1.8vw, 1.18rem); line-height: 1.75; white-space: pre-wrap; overflow-wrap: anywhere; }
+.dk-reader p + p { margin-top: .9rem; }
+.dk-timed-paragraph { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .8rem; }
+.dk-timed-paragraph time { font-size: .88em; font-weight: 650; font-variant-numeric: tabular-nums; align-self: baseline; }
 .dk-tools { padding-bottom: 2rem; font-size: .9rem; }
 .dk-tools summary { cursor: pointer; margin-bottom: .6rem; }
 .dk-tools p { margin: .5rem 0 0; }
@@ -546,13 +549,20 @@ INTERFACE_CSS = r'''body { margin: 0; background: #f7f2ea; }
 CLIENT_JS = r'''const el = (id) => document.getElementById('dk-' + id);
 const routes = {'/': 'home', '/dengarkan': 'listen', '/hasil': 'result'};
 const titles = {home: 'DengerKelas', listen: 'Dengerin kelas | DengerKelas', result: 'Transkrip kelas | DengerKelas'};
-const storageKey = 'dengerkelas.transkrip';
+const storageKey = 'dengerkelas.transkrip.v2';
 let capture = null;
 let phase = 'idle';
 let page = null;
-let transcript = '';
+let transcript = {text: '', paragraphs: []};
 
-try { transcript = sessionStorage.getItem(storageKey) || ''; } catch (_) {}
+try {
+  const saved = JSON.parse(sessionStorage.getItem(storageKey));
+  if (typeof saved?.text === 'string' && Array.isArray(saved.paragraphs)) {
+    transcript = saved;
+  } else {
+    transcript.text = sessionStorage.getItem('dengerkelas.transkrip') || '';
+  }
+} catch (_) {}
 
 function status(text) { el('status').textContent = text; }
 
@@ -585,6 +595,33 @@ function updateCaption(id, text) {
   if (atBottom) region.scrollTop = region.scrollHeight;
 }
 
+function formatTimestamp(seconds) {
+  const minutes = String(Math.floor(seconds / 60)).padStart(2, '0');
+  return minutes + ':' + String(seconds % 60).padStart(2, '0');
+}
+
+function renderTranscript() {
+  const reader = el('result-text');
+  reader.replaceChildren();
+  if (!transcript.paragraphs.length) {
+    const paragraph = document.createElement('p');
+    paragraph.textContent = transcript.text;
+    reader.append(paragraph);
+    return;
+  }
+  for (const {seconds, text} of transcript.paragraphs) {
+    const paragraph = document.createElement('p');
+    paragraph.className = 'dk-timed-paragraph';
+    const time = document.createElement('time');
+    time.dateTime = 'PT' + seconds + 'S';
+    time.textContent = formatTimestamp(seconds);
+    const content = document.createElement('span');
+    content.textContent = text;
+    paragraph.append(time, content);
+    reader.append(paragraph);
+  }
+}
+
 function showPage(moveFocus) {
   const next = routes[location.pathname.replace(/\/$/, '') || '/'] || 'home';
   if (page === 'listen' && next !== 'listen') {
@@ -598,14 +635,14 @@ function showPage(moveFocus) {
   document.title = titles[page];
   el('tools').hidden = page !== 'listen' || new URLSearchParams(location.search).get('debug') !== '1';
   if (page === 'result') {
-    el('result-summary').textContent = transcript
+    el('result-summary').textContent = transcript.text
       ? 'Baca di sini atau simpan sebagai dokumen Word.'
       : 'Belum ada transkrip untuk ditampilkan.';
-    el('read').disabled = el('download').disabled = !transcript;
+    el('read').disabled = el('download').disabled = !transcript.text;
     el('read').setAttribute('aria-expanded', 'false');
     el('reader').hidden = true;
     el('download-status').hidden = true;
-    el('result-text').textContent = transcript;
+    renderTranscript();
   }
   if (moveFocus) {
     window.scrollTo(0, 0);
@@ -651,9 +688,9 @@ function fail(run, message) {
   status(message);
 }
 
-function finish(run) {
-  transcript = el('history').textContent.trim();
-  try { sessionStorage.setItem(storageKey, transcript); } catch (_) {}
+function finish(run, paragraphs) {
+  transcript = {text: el('history').textContent.trim(), paragraphs: paragraphs ?? []};
+  try { sessionStorage.setItem(storageKey, JSON.stringify(transcript)); } catch (_) {}
   closeCapture(run);
   navigate('/hasil');
 }
@@ -689,7 +726,7 @@ function onSnapshot(run, data) {
       type: 'render_ack', session: data.session, update_id: data.update_id, browser_ms: performance.now(),
     })));
   }
-  if (data.done) finish(run);
+  if (data.done) finish(run, data.paragraphs);
 }
 
 const workletCode = `
@@ -888,11 +925,14 @@ async function download() {
   const feedback = el('download-status');
   button.disabled = true;
   feedback.hidden = true;
+  const text = transcript.paragraphs.length
+    ? transcript.paragraphs.map(({seconds, text}) => formatTimestamp(seconds) + '  ' + text).join('\n')
+    : transcript.text;
   try {
     const response = await fetch('/api/transkrip.docx', {
       method: 'POST',
       headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({text: transcript}),
+      body: JSON.stringify({text}),
     });
     if (!response.ok) throw new Error();
     const url = URL.createObjectURL(await response.blob());
@@ -906,7 +946,7 @@ async function download() {
   } catch (_) {
     feedback.textContent = 'Unduhan gagal. Coba lagi.';
     feedback.hidden = false;
-  } finally { button.disabled = !transcript; }
+  } finally { button.disabled = !transcript.text; }
 }
 
 el('start').onclick = () => start();
