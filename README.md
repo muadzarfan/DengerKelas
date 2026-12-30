@@ -36,6 +36,16 @@ B punya WER paling rendah pada audio bersih dan 15 dB. E2 punya WER paling renda
 
 Panduan menjalankan website ada di [README aplikasi](app/README.md).
 
+### Fine-tuning Whisper Small di Kaggle
+
+1. Unduh [notebook Whisper Small](https://raw.githubusercontent.com/muadzarfan/DengerKelas/main/notebooks/whisper_small_kaggle.ipynb) dan impor ke Kaggle. Aktifkan GPU dan Internet.
+2. Jalankan semua sel dengan `SMOKE_TEST = True`. Uji ini menggunakan 8 rekaman train dan 2 validation untuk memeriksa satu update model.
+3. Setelah uji berhasil, ubah ke `SMOKE_TEST = False` dan jalankan ulang. Decoder dilatih selama satu epoch dengan encoder dibekukan. WER dan CER sebelum dan sesudah training diukur pada 345 rekaman validation yang sama.
+
+[Notebook](notebooks/whisper_small_kaggle.ipynb) mengambil [kode training dari GitHub](https://github.com/muadzarfan/DengerKelas/blob/fa8547c8d84dd2f3bf051b5455d56a652f456b4d/src/training/whisper_small.py) pada revisi tetap dan mengunduh FLEURS Indonesia dari sumbernya. Simpan hasil di `/kaggle/working/whisper-small/` sebelum sesi berakhir. Checkpoint baru tersedia setelah satu epoch selesai. Model hasil training tidak langsung dipakai oleh website.
+
+### Eksperimen Whisper Tiny
+
 Siapkan data dan model Whisper Tiny sesuai [panduan data](data/README.md). Setelah itu jalankan training dan evaluasi dengan Python 3.12 dari root repo.
 
 ```powershell
