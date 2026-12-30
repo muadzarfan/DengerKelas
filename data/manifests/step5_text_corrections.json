@@ -1,0 +1,120 @@
+{
+  "policy": "step5-reversible-punctuation-v1",
+  "manifest_sha256": {
+    "train": "7de92a29b4d69772bb29720d5bda2bb24fa295069068177a0b1024f39a2a5562",
+    "validation": "3734e14549ea630e8e0f0a3c9e9de64c55d6ba07562cfc2302c50a468a7c9e02"
+  },
+  "corrections": [
+    {
+      "recording_id": "fleurs:id_id:train:1038548695847405663",
+      "split": "train",
+      "audio_sha256": "4aa93791cd84a8f576807f327791626923481e4f57f59622fe64f21eb42f51c2",
+      "original_target": "Dua lagu dari film tersebut, Audition (The Fools Who Dream) dan City of Stars, menerima nominasi untuk lagu orisinal terbaik. Studio Lionsgate menerima 26 nominasi â€” paling banyak dibanding studio lainnya.",
+      "corrected_target": "Dua lagu dari film tersebut, Audition (The Fools Who Dream) dan City of Stars, menerima nominasi untuk lagu orisinal terbaik. Studio Lionsgate menerima 26 nominasi — paling banyak dibanding studio lainnya.",
+      "original_token_count": 67,
+      "corrected_token_count": 64
+    },
+    {
+      "recording_id": "fleurs:id_id:train:12998087186886911058",
+      "split": "train",
+      "audio_sha256": "f420b421aafa1bd6fbb02634863d31bbe3e8ad43b31934fdcd73b0a070fb96e5",
+      "original_target": "Hostel menyediakan layanan yang diutamakan bagi kaum muda â€“ tamu tipikal berusia dua puluhan â€“ tetapi Anda juga sering bertemu wisatawan yang lebih tua di sana.",
+      "corrected_target": "Hostel menyediakan layanan yang diutamakan bagi kaum muda – tamu tipikal berusia dua puluhan – tetapi Anda juga sering bertemu wisatawan yang lebih tua di sana.",
+      "original_token_count": 57,
+      "corrected_token_count": 51
+    },
+    {
+      "recording_id": "fleurs:id_id:train:14114148606180067548",
+      "split": "train",
+      "audio_sha256": "416f3be841ef051830a42a9d4166af2f26625a9d7996baeffdda3807d07762ed",
+      "original_target": "Dua lagu dari film tersebut, Audition (The Fools Who Dream) dan City of Stars, menerima nominasi untuk lagu orisinal terbaik. Studio Lionsgate menerima 26 nominasi â€” paling banyak dibanding studio lainnya.",
+      "corrected_target": "Dua lagu dari film tersebut, Audition (The Fools Who Dream) dan City of Stars, menerima nominasi untuk lagu orisinal terbaik. Studio Lionsgate menerima 26 nominasi — paling banyak dibanding studio lainnya.",
+      "original_token_count": 67,
+      "corrected_token_count": 64
+    },
+    {
+      "recording_id": "fleurs:id_id:train:15029593825619159755",
+      "split": "train",
+      "audio_sha256": "8ea3ca8b9cf25b9f634bf67ee142a560851fca321cbb0577955a8fd0a2ee665a",
+      "original_target": "Jika bepergian di sebuah negara berkembang untuk pertama kalinya â€“ atau di sebuah tempat baru â€“ jangan remehkan potensi adanya gegar budaya.",
+      "corrected_target": "Jika bepergian di sebuah negara berkembang untuk pertama kalinya – atau di sebuah tempat baru – jangan remehkan potensi adanya gegar budaya.",
+      "original_token_count": 55,
+      "corrected_token_count": 49
+    },
+    {
+      "recording_id": "fleurs:id_id:train:16755606056182623357",
+      "split": "train",
+      "audio_sha256": "5f92d5925a8fae9e7f8c21944bc4d780d210750d3193a565f996b592fb0d62aa",
+      "original_target": "Sepuluh tahun kemudian, beliau memimpin tim Soviet dari misi Apolloâ€“Soyuz yang menyimbolkan selesainya Perlombaan Antariksa.",
+      "corrected_target": "Sepuluh tahun kemudian, beliau memimpin tim Soviet dari misi Apollo–Soyuz yang menyimbolkan selesainya Perlombaan Antariksa.",
+      "original_token_count": 49,
+      "corrected_token_count": 46
+    },
+    {
+      "recording_id": "fleurs:id_id:train:17300588980497563577",
+      "split": "train",
+      "audio_sha256": "7c32da05402542d5d1d95ef0735786288e50ef21d7a94f18b1f9df68d9681074",
+      "original_target": "Kawasan ini ditemukan di abad ke-15 oleh Guru Nanak (1469â€“1539). Diikuti dengan suksesi sembilan guru.",
+      "corrected_target": "Kawasan ini ditemukan di abad ke-15 oleh Guru Nanak (1469–1539). Diikuti dengan suksesi sembilan guru.",
+      "original_token_count": 43,
+      "corrected_token_count": 40
+    },
+    {
+      "recording_id": "fleurs:id_id:train:18132480558586404396",
+      "split": "train",
+      "audio_sha256": "92f569113f9711fcbe573c5f77d051d0d8b24cef3fa756744c60270f264e17c8",
+      "original_target": "Bendungan Laut Putihâ€“Baltik menghubungkan Samudra Arktik ke Laut Baltik, melalui Danau Onega, Danau Ladoga, dan Saint Petersburg, sebagian besar melalui sungai dan danau.",
+      "corrected_target": "Bendungan Laut Putih–Baltik menghubungkan Samudra Arktik ke Laut Baltik, melalui Danau Onega, Danau Ladoga, dan Saint Petersburg, sebagian besar melalui sungai dan danau.",
+      "original_token_count": 65,
+      "corrected_token_count": 62
+    },
+    {
+      "recording_id": "fleurs:id_id:train:4574653933999628403",
+      "split": "train",
+      "audio_sha256": "dace63b63e45b10fbcab53767a7561c06fd76a5ba893d121177f325a56cdb016",
+      "original_target": "Bendungan Laut Putihâ€“Baltik menghubungkan Samudra Arktik ke Laut Baltik, melalui Danau Onega, Danau Ladoga, dan Saint Petersburg, sebagian besar melalui sungai dan danau.",
+      "corrected_target": "Bendungan Laut Putih–Baltik menghubungkan Samudra Arktik ke Laut Baltik, melalui Danau Onega, Danau Ladoga, dan Saint Petersburg, sebagian besar melalui sungai dan danau.",
+      "original_token_count": 65,
+      "corrected_token_count": 62
+    },
+    {
+      "recording_id": "fleurs:id_id:train:5379920305544096473",
+      "split": "train",
+      "audio_sha256": "ae73653a25439b02c883f51d90741dcad53a35063a9f309360f0ccb03246759a",
+      "original_target": "Sepuluh tahun kemudian, beliau memimpin tim Soviet dari misi Apolloâ€“Soyuz yang menyimbolkan selesainya Perlombaan Antariksa.",
+      "corrected_target": "Sepuluh tahun kemudian, beliau memimpin tim Soviet dari misi Apollo–Soyuz yang menyimbolkan selesainya Perlombaan Antariksa.",
+      "original_token_count": 49,
+      "corrected_token_count": 46
+    },
+    {
+      "recording_id": "fleurs:id_id:train:6357607568366520304",
+      "split": "train",
+      "audio_sha256": "e11d2876508472edd27649d4ca9215680bb640f291c372bbc8fcbdbdd6692ee4",
+      "original_target": "Di sisi lain, hal itu tepat sebab volume air begitu tinggi sehingga pandangan ke Air Terjun akan kaburâ€”akibat adanya air tersebut!",
+      "corrected_target": "Di sisi lain, hal itu tepat sebab volume air begitu tinggi sehingga pandangan ke Air Terjun akan kabur—akibat adanya air tersebut!",
+      "original_token_count": 48,
+      "corrected_token_count": 45
+    },
+    {
+      "recording_id": "fleurs:id_id:train:7901727466662118634",
+      "split": "train",
+      "audio_sha256": "0a8f1eac8301ba98407af1ec6614982e61cb3d1302d46f236cdd8b7b3d13f2ce",
+      "original_target": "Jika bepergian di sebuah negara berkembang untuk pertama kalinya â€“ atau di sebuah tempat baru â€“ jangan remehkan potensi adanya gegar budaya.",
+      "corrected_target": "Jika bepergian di sebuah negara berkembang untuk pertama kalinya – atau di sebuah tempat baru – jangan remehkan potensi adanya gegar budaya.",
+      "original_token_count": 55,
+      "corrected_token_count": 49
+    },
+    {
+      "recording_id": "fleurs:id_id:train:9951248273225219301",
+      "split": "train",
+      "audio_sha256": "3c524b9f2b2142a04666125e891cd0b83fcff80db2002af2937afac1a83ec32f",
+      "original_target": "Adu rekor Nadal melawan petenis asal Kanada tersebut yaitu 7â€“2.",
+      "corrected_target": "Adu rekor Nadal melawan petenis asal Kanada tersebut yaitu 7–2.",
+      "original_token_count": 33,
+      "corrected_token_count": 30
+    }
+  ],
+  "no_final_test_access": true,
+  "scope": "Step5 experiment targets/scoring references only; original manifests and all test artifacts unchanged",
+  "reason": "Human review flagged UTF-8 punctuation decoded as Windows-1252; exact reversible byte mapping, no lexical edits"
+}

@@ -1,0 +1,5 @@
+{
+  "model_path": "data/checkpoints/whisper-small-ct2",
+  "initial_seconds": 3.0,
+  "update_seconds": 2.0
+}

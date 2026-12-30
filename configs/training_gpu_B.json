@@ -1,0 +1,9 @@
+{
+  "extends": "training_B.json",
+  "run_id": "B_gpu",
+  "device": "cuda",
+  "precision": "fp16",
+  "physical_batch_size": 4,
+  "gradient_accumulation": 4,
+  "execution_profile": "colab_gpu"
+}

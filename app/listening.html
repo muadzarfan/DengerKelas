@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DengerKelas — review audio</title>
+<style>
+body{font:17px/1.6 system-ui,sans-serif;background:#f4f6fa;color:#17263b;margin:0}main{max-width:820px;margin:32px auto;padding:24px}article{background:white;padding:28px;border:1px solid #d6dce5;border-radius:16px}h1{font-size:30px;line-height:1.2}h2{font-size:20px}audio,textarea{width:100%;box-sizing:border-box}textarea{min-height:90px;font:inherit;padding:10px}button{font:inherit;border-radius:9px;border:1px solid #b2bfd1;background:white;color:#17263b;padding:9px 16px;cursor:pointer}button:disabled{opacity:.45;cursor:default}.primary{background:#174dc0;color:white;border-color:#174dc0}label{display:block;margin:10px 0}.row{display:flex;gap:12px;flex-wrap:wrap;margin:20px 0}.muted{color:#56677e;font-size:14px}blockquote{margin:18px 0;padding:16px;border-left:4px solid #174dc0;background:#f2f6ff}#message{white-space:pre-wrap}progress{width:100%}a{color:#174dc0}
+</style>
+<main><h1>Periksa audio dan transkrip</h1>
+<p>Dengarkan 12 rekaman train/validation, lalu cocokkan kata-katanya dengan transkrip. Total audio sekitar 2–3 menit. Periksa kata hilang/tambahan, audio terpotong, ucapan tak jelas, dan perbedaan isi yang berarti.</p>
+<p class="muted">Ini pemeriksaan sampel kecil, bukan evaluasi seluruh dataset atau studi pengguna. Final test tidak ditampilkan. Audio dan catatan tetap di komputer ini.</p>
+<progress id="progress" max="12" value="0" aria-label="Progres review"></progress><p id="summary" role="status"></p>
+<article><h2 id="title">Memuat…</h2><p class="muted" id="metadata"></p>
+<audio id="audio" controls preload="metadata"></audio><blockquote id="reference"></blockquote>
+<fieldset><legend>Apakah isi ucapan sesuai transkrip?</legend>
+<label><input type="radio" name="decision" value="match"> Sesuai; tidak ada perbedaan isi yang berarti</label>
+<label><input type="radio" name="decision" value="issue"> Ada masalah audio atau transkrip</label>
+<label><input type="radio" name="decision" value="unsure"> Belum yakin</label></fieldset>
+<label for="note">Catatan (wajib jika bermasalah atau belum yakin)</label><textarea id="note" maxlength="2000"></textarea>
+<label><input type="checkbox" id="confirm"> Saya sudah mendengarkan seluruh rekaman ini dan menilai sendiri.</label>
+<div class="row"><button id="previous">Sebelumnya</button><button id="save" class="primary" disabled>Simpan dan lanjut</button><button id="next">Berikutnya</button></div>
+<p id="message" role="status"></p></article>
+<p>Setelah 12 penilaian tersimpan, beri tahu di chat. Jika ada masalah, kita periksa sumbernya sebelum training; label tidak akan diubah otomatis.</p>
+</main>
+<script>
+const token='__LOCAL_TOKEN__'; let data,position=0,played=0,lastTime=0;
+const $=id=>document.getElementById(id),audio=$('audio');
+function updateSummary(s){$('progress').value=s.reviewed;$('summary').textContent=`${s.reviewed}/${s.required} tersimpan · ${s.issues} perlu diperiksa · ${s.resolved_issues||0} masalah diselesaikan · ${s.status==='passed'?'Review selesai':s.status==='needs_resolution'?'Perlu penyelesaian masalah':'Menunggu review'}`;}
+function enable(){ $('save').disabled=!(played>=data.examples[position].duration_seconds*.9&&$('confirm').checked&&document.querySelector('input[name=decision]:checked')); }
+function show(){const r=data.examples[position];played=0;lastTime=0;$('title').textContent=`Rekaman ${position+1}/${data.examples.length} · ${r.split}`;$('metadata').textContent=`${r.duration_seconds.toFixed(2)} detik · metadata gender: ${r.source_gender}`;$('reference').textContent=r.training_target;audio.src='/audio/'+encodeURIComponent(r.recording_id);$('confirm').checked=false;document.querySelectorAll('input[name=decision]').forEach(x=>x.checked=false);$('note').value='';$('message').textContent='';const old=data.reviews[r.recording_id];if(old){$('message').textContent='Penilaian sebelumnya: '+old.decision+'. Dengarkan ulang untuk mengubahnya.';$('note').value=old.note;} $('previous').disabled=position===0;$('next').disabled=position===data.examples.length-1;enable();}
+audio.addEventListener('timeupdate',()=>{const delta=audio.currentTime-lastTime;if(!audio.paused&&delta>0&&delta<1.5)played+=delta;lastTime=audio.currentTime;enable();});
+audio.addEventListener('seeking',()=>lastTime=audio.currentTime);
+document.querySelectorAll('input').forEach(x=>x.addEventListener('change',enable));
+$('previous').onclick=()=>{position--;show();};$('next').onclick=()=>{position++;show();};
+$('save').onclick=async()=>{const decision=document.querySelector('input[name=decision]:checked').value;$('save').disabled=true;try{const response=await fetch('/api/review',{method:'POST',headers:{'Content-Type':'application/json','X-Local-Token':token},body:JSON.stringify({recording_id:data.examples[position].recording_id,decision,note:$('note').value,played_seconds:played,human_listened:$('confirm').checked})});const result=await response.json();if(!response.ok)throw new Error(result.detail);data.reviews[data.examples[position].recording_id]={decision,note:$('note').value};updateSummary(result);if(position<data.examples.length-1){position++;show();}else{$('message').textContent=result.status==='passed'?'Semua review tersimpan. Kembali ke chat untuk melanjutkan.':'Tersimpan. Periksa rekaman yang bermasalah atau belum yakin sebelum melanjutkan training.';}}catch(e){$('message').textContent=e.message;}finally{enable();}};
+fetch('/api/pack').then(r=>r.json()).then(d=>{data=d;updateSummary(d.summary);position=Math.max(0,d.examples.findIndex(r=>!d.reviews[r.recording_id]));show();}).catch(e=>$('message').textContent=e.message);
+</script>
+</html>

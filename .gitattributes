@@ -8,3 +8,8 @@ configs/training*.json -text
 docs/evidence/step4/** -text
 docs/evidence/audit_20261027/** -text
 PROJECT_STATUS.md -text
+data/manifests/step5_text_corrections.json -text
+docs/evidence/step5_gpu_20261115/** -text
+docs/eksperimen/COLAB_GPU_MIGRATION.md -text
+docs/evidence/step5_amp_recovery_20261115/** -text
+docs/eksperimen/AMP_RECOVERY.md -text

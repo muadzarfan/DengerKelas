@@ -47,3 +47,36 @@ class Transcript:
 
     def snapshot(self):
         return {"history": self.text(self.history), "partial": self.text(self.active)}
+
+
+class AgreementTranscript(Transcript):
+    """Lock the shared prefix of successive decodes, with timestamp checks."""
+
+    timestamp_tolerance = 0.25
+
+    @classmethod
+    def agrees(cls, first, second):
+        return (first.text.strip() == second.text.strip()
+                and abs(first.midpoint - second.midpoint) <= cls.timestamp_tolerance)
+
+    def update(self, words, window_start):
+        previous = self.active
+        super().update(words, window_start)
+        # A timestamp shift can put the last locked word just beyond the cutoff.
+        # Require time overlap so a later repetition can still appear in full.
+        if self.history and self.active:
+            last, first = self.history[-1], self.active[0]
+            if first.start < last.end and self.agrees(last, first):
+                self.active = self.active[1:]
+
+        previous = (word for word in previous if word.midpoint >= window_start)
+        count = 0
+        for first, second in zip(previous, self.active):
+            if not self.agrees(first, second):
+                break
+            count += 1
+
+        if count:
+            self.history.extend(self.active[:count])
+            self.active = self.active[count:]
+            self.boundary = max(self.boundary, self.history[-1].end)

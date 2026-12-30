@@ -13,5 +13,6 @@
   "max_audio_seconds": 24.0,
   "max_session_seconds": 300.0,
   "energy_threshold": 0.003,
-  "sample_rate": 16000
+  "sample_rate": 16000,
+  "stabilize_captions": true
 }

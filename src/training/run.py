@@ -26,9 +26,15 @@ def run(config_path, allow_experiment=False, resume=None, output=None):
         cfg['train_recording_ids'] = previous['train_recording_ids']
         cfg['validation_recording_ids'] = previous['validation_recording_ids']
     cfg['run_id'] += '_'+time.strftime('%Y%m%d_%H%M%S',time.gmtime())
-    output = Path(output) if output else ROOT/'results/step4'/cfg['run_id']
+    result_root = ROOT/('results/step5_gpu' if cfg.get('execution_profile')=='colab_gpu' else 'results/step5' if cfg['kind']=='experiment' else 'results/step4')
+    output = Path(output) if output else result_root/cfg['run_id']
     proc = load_processor(resume)
     train_rows, val_rows = records('train'), records('validation')
+    if cfg['kind']=='experiment':
+        from src.data.text_corrections import PATH, apply
+        from src.data.common import digest
+        train_rows, val_rows = apply(train_rows,proc), apply(val_rows,proc)
+        cfg['text_corrections_sha256'] = digest(PATH)
     if cfg['kind']=='diagnostic':
         if resume:
             wanted = set(cfg['train_recording_ids']); train_rows = [r for r in train_rows if r['recording_id'] in wanted]
@@ -112,7 +118,7 @@ def run(config_path, allow_experiment=False, resume=None, output=None):
                   'checkpoint':str(saved),'output':str(output),'no_final_test_access':True,
                   'pretrained_initialization':str(resume) if resume else 'same pinned openai/whisper-tiny'}
         write_json(output/'summary.json',result)
-        write_json(ROOT/'results/step4'/f"latest_{'overfit' if 'overfit' in cfg['run_id'] else 'pilot' if 'pilot' in cfg['run_id'] else 'smoke' if cfg['kind']=='diagnostic' else cfg['run_id'].split('_')[0]}.json",result)
+        write_json(result_root/f"latest_{'overfit' if 'overfit' in cfg['run_id'] else 'pilot' if 'pilot' in cfg['run_id'] else 'smoke' if cfg['kind']=='diagnostic' else cfg['run_id'].split('_')[0]}.json",result)
         engine.log('run_completed',optimizer_steps=engine.progress['global_step'],elapsed_seconds=result['elapsed_seconds'])
         if cfg['kind']=='diagnostic' and 'overfit' in cfg['run_id'] and not resume:
             from .checkpoint import state_fingerprint

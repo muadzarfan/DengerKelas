@@ -9,9 +9,11 @@ class LocalWhisper:
     def __init__(self, settings):
         self.settings = settings
         path = Path(settings.local_model_path)
-        for name in ("model.bin", "config.json", "tokenizer.json", "vocabulary.txt"):
+        for name in ("model.bin", "config.json", "tokenizer.json"):
             if not (path / name).is_file():
-                raise FileNotFoundError(f"Missing local model file {name}; run python -m src.evaluation.download_assets --model")
+                raise FileNotFoundError(f"Missing local model file {name} in {path}")
+        if not any((path / name).is_file() for name in ("vocabulary.json", "vocabulary.txt")):
+            raise FileNotFoundError(f"Missing vocabulary.json or vocabulary.txt in {path}")
         self.model = WhisperModel(
             str(path), device=settings.device, compute_type=settings.compute_type,
             cpu_threads=settings.cpu_threads, num_workers=1, local_files_only=True,
@@ -33,4 +35,5 @@ class LocalWhisper:
                 "ctranslate2": version("ctranslate2"),
                 "cuda_devices": ctranslate2.get_cuda_device_count(),
                 "model_path": self.settings.local_model_path,
-                "device": self.settings.device, "compute_type": self.settings.compute_type}
+                "device": self.settings.device, "compute_type": self.settings.compute_type,
+                "stabilize_captions": self.settings.stabilize_captions}

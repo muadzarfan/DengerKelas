@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "review_sha256": "ef00a7ece60ee2d7e2c48dd87c8697f26e801bf325292161b5ad71838b47b642",
+  "pack_sha256": "3b0408346f27eea96ba8fcced365b0bd21ba5e67777499bfa3071fc02b99d016",
+  "manifest_sha256": {
+    "train": "7de92a29b4d69772bb29720d5bda2bb24fa295069068177a0b1024f39a2a5562",
+    "validation": "3734e14549ea630e8e0f0a3c9e9de64c55d6ba07562cfc2302c50a468a7c9e02"
+  },
+  "correction_sha256": "3a66771d7673d4d451c767e532908b21d3d2194e9c92fd9f9130e33ce1294eb1",
+  "decisions": [
+    {
+      "recording_id": "fleurs:id_id:train:16976087493636612696",
+      "decision": "match",
+      "human_listened": true,
+      "resolution": null
+    },
+    {
+      "recording_id": "fleurs:id_id:train:5379920305544096473",
+      "decision": "issue",
+      "human_listened": true,
+      "resolution": {
+        "recording_id": "fleurs:id_id:train:5379920305544096473",
+        "kind": "step5-reversible-punctuation-v1",
+        "review_sha256": "ef00a7ece60ee2d7e2c48dd87c8697f26e801bf325292161b5ad71838b47b642",
+        "correction_sha256": "3a66771d7673d4d451c767e532908b21d3d2194e9c92fd9f9130e33ce1294eb1",
+        "pack_sha256": "3b0408346f27eea96ba8fcced365b0bd21ba5e67777499bfa3071fc02b99d016",
+        "utc": "2026-11-15T13:15:16.309323+00:00",
+        "reason": "Engineering resolution of the explicitly reported punctuation encoding defect; human issue retained unchanged"
+      }
+    },
+    {
+      "recording_id": "fleurs:id_id:train:8243947830074086701",
+      "decision": "match",
+      "human_listened": true,
+      "resolution": null
+    },
+    {
+      "recording_id": "fleurs:id_id:train:14817036066230541243",
+      "decision": "match",
+      "human_listened": true,
+      "resolution": null
+    },
+    {
+      "recording_id": "fleurs:id_id:train:11869664529484518595",
+      "decision": "match",
+      "human_listened": true,
+      "resolution": null
+    },
+    {
+      "recording_id": "fleurs:id_id:train:4538489022178169184",
+      "decision": "match",
+      "human_listened": true,
+      "resolution": null
+    },
+    {
+      "recording_id": "fleurs:id_id:dev:16707101961221361898",
+      "decision": "match",
+      "human_listened": true,
+      "resolution": null
+    },
+    {
+      "recording_id": "fleurs:id_id:dev:4507897369248217939",
+      "decision": "match",
+      "human_listened": true,
+      "resolution": null
+    },
+    {
+      "recording_id": "fleurs:id_id:dev:5585152610890782090",
+      "decision": "match",
+      "human_listened": true,
+      "resolution": null
+    },
+    {
+      "recording_id": "fleurs:id_id:dev:17203580389133012424",
+      "decision": "match",
+      "human_listened": true,
+      "resolution": null
+    },
+    {
+      "recording_id": "fleurs:id_id:dev:12745823286907757475",
+      "decision": "match",
+      "human_listened": true,
+      "resolution": null
+    },
+    {
+      "recording_id": "fleurs:id_id:dev:11446321725709538887",
+      "decision": "match",
+      "human_listened": true,
+      "resolution": null
+    }
+  ],
+  "private_notes_excluded": true,
+  "no_final_test_access": true
+}

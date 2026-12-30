@@ -1,27 +1,43 @@
 import asyncio
 import json
 import os
-from pathlib import Path
 import time
 import logging
 from urllib.parse import urlparse
 import numpy as np
 
-os.environ.setdefault("GRADIO_ANALYTICS_ENABLED", "False")
 os.environ.setdefault("HF_HUB_OFFLINE", "1")
-os.environ.setdefault("GRADIO_TEMP_DIR", str(Path(__file__).resolve().parents[1] / ".cache/gradio"))
 
-import gradio as gr
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect
-from fastapi.responses import FileResponse
+from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
+from fastapi.responses import FileResponse, Response
+from pydantic import BaseModel, Field
 import uvicorn
+from app.transcript_document import clean_transcript, make_transcript_document
 from src.streaming.config import ROOT, load_settings
 from src.streaming.runtime import LocalWhisper
 from src.streaming.session import Session
 
 
+class TranscriptExport(BaseModel):
+    text: str = Field(max_length=100_000)
+
+
+def browser_origin():
+    value = os.environ.get("DENGERKELAS_PUBLIC_ORIGIN", "").strip()
+    if not value:
+        return None
+    parsed = urlparse(value)
+    if (parsed.scheme != "https" or not parsed.hostname or parsed.username is not None
+            or parsed.path not in ("", "/") or parsed.query or parsed.fragment):
+        raise ValueError("DENGERKELAS_PUBLIC_ORIGIN must be a single HTTPS origin")
+    port = parsed.port
+    host = parsed.hostname if ":" not in parsed.hostname else f"[{parsed.hostname}]"
+    return f"https://{host}" if port in (None, 443) else f"https://{host}:{port}"
+
+
 def create_app():
     settings = load_settings()
+    public_origin = browser_origin()
     backend, model_error = None, None
     try:
         backend = LocalWhisper(settings)
@@ -31,8 +47,38 @@ def create_app():
     api = FastAPI()
     single_session = asyncio.Lock()
 
+    @api.get("/", include_in_schema=False)
+    @api.get("/dengarkan", include_in_schema=False)
+    @api.get("/hasil", include_in_schema=False)
+    def website():
+        return FileResponse(ROOT / "app/interface.html", media_type="text/html")
+
+    @api.get("/assets/interface.css", include_in_schema=False)
+    def stylesheet():
+        return FileResponse(ROOT / "app/interface.css", media_type="text/css")
+
+    @api.get("/assets/client.js", include_in_schema=False)
+    def browser_client():
+        return FileResponse(ROOT / "app/client.js", media_type="text/javascript")
+
+    @api.post("/api/transkrip.docx")
+    def export_transcript(export: TranscriptExport):
+        text = clean_transcript(export.text)
+        if not text:
+            raise HTTPException(422, "Transkrip masih kosong.")
+        return Response(
+            make_transcript_document(text),
+            media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            headers={
+                "Content-Disposition": 'attachment; filename="DengerKelas-Transkrip.docx"',
+                "Cache-Control": "no-store",
+            },
+        )
+
     @api.get("/step2/health")
     def health():
+        if public_origin:
+            return {"model_ready": backend is not None}
         return {"model_ready": backend is not None, "error": model_error,
                 "runtime": backend.metadata() if backend else None}
 
@@ -40,16 +86,17 @@ def create_app():
     def fixture():
         path = ROOT / "data/fixtures/fleurs_id_sample.wav"
         if not path.is_file():
-            from fastapi import HTTPException
             raise HTTPException(404, "Run the single-fixture download command first")
         return FileResponse(path, media_type="audio/wav")
 
     @api.websocket("/step2/audio")
     async def audio_socket(socket: WebSocket):
-        # Loopback binding plus an origin check avoids an unrelated web page
-        # opening a microphone-processing session on this local service.
         origin = socket.headers.get("origin")
-        if origin and urlparse(origin).hostname not in ("localhost", "127.0.0.1"):
+        if public_origin:
+            allowed_origin = origin == public_origin
+        else:
+            allowed_origin = not origin or urlparse(origin).hostname in ("localhost", "127.0.0.1", "::1")
+        if not allowed_origin:
             await socket.close(code=1008)
             return
         await socket.accept()
@@ -104,7 +151,8 @@ def create_app():
                         await single_session.acquire()
                         owns_lock = True
                         session = Session(backend, settings, int(command["sample_rate"]),
-                                          source=command.get("source", "browser_microphone"))
+                                          source=command.get("source", "browser_microphone"),
+                                          persist_log=public_origin is None)
                         await send({"type": "started", "session": session.id})
                     elif kind == "stop" and session:
                         session.stop()
@@ -144,11 +192,7 @@ def create_app():
                     await asyncio.to_thread(session.worker.join)
                     await dispose(cancel=True)
 
-    html = (ROOT / "app/interface.html").read_text(encoding="utf-8")
-    javascript = (ROOT / "app/client.js").read_text(encoding="utf-8")
-    with gr.Blocks(title="DengerKelas", analytics_enabled=False) as ui:
-        gr.HTML(html, js_on_load=javascript)
-    return gr.mount_gradio_app(api, ui, path="/", footer_links=[])
+    return api
 
 
 if __name__ == "__main__":

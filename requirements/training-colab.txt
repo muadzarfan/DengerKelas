@@ -1,0 +1,5 @@
+-r data.txt
+psutil==7.2.2
+# Reuse the Colab runtime's CUDA-enabled PyTorch; verify CUDA and actual versions.
+# Tested 2026-11-15: Python3.13.16 / torch2.14.1+cu130 / TeslaT4.
+# Run src.training.gpu_verify before full training. Do not install the CPU lock here.

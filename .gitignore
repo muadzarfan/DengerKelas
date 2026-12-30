@@ -25,7 +25,7 @@ data/checkpoints/**
 *.pth
 *.safetensors
 *.onnx
-checkpoints/
+/checkpoints/
 *.bin
 *.ckpt
 
@@ -40,5 +40,29 @@ outputs/
 dist/
 build/
 
-docs/
+# Private project files, local reports and notebook credentials
+.vscode/
+.ipynb_checkpoints/
+kaggle.json
+.kaggle/
+*.pem
+*.zip
+*.tar.gz
+AGENTS.md
+PROJECT_STATUS.md
 PromptDengarKelas.md
+reports/
+docs/*
+!docs/DATASET_CARD.md
+!docs/DATA_SOURCES_AND_LICENSES.md
+!docs/PANDUAN_STREAMING.md
+!docs/STEP2_STREAMING_FEASIBILITY.md
+!docs/STEP3_DATA_PREPARATION.md
+!docs/STEP4_TRAINING_PIPELINE.md
+!docs/evidence/
+docs/evidence/*
+!docs/evidence/step2_summary.json
+!docs/evidence/step3/
+!docs/evidence/step4/
+docs/evidence/step4/*
+!docs/evidence/step4/diagnostics.png

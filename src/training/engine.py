@@ -18,7 +18,7 @@ class Engine:
         self.cfg, self.proc, self.train, self.output = cfg,processor,train,Path(output)
         self.output.mkdir(parents=True,exist_ok=False)
         self.env = environment()
-        self.identity = checkpoint.identity()
+        self.identity = checkpoint.identity(corrections=cfg['kind']=='experiment' or cfg.get('execution_profile')=='colab_gpu')
         cfg['scheduler_total_steps'] = cfg.get('scheduler_total_steps') or total_steps(cfg,len(train))
         self.model = load_model(resume).to(cfg['resolved_device'])
         if cfg['gradient_checkpointing']:
@@ -90,6 +90,8 @@ class Engine:
 
     def train_to(self, target_step, verify_update=False):
         timings = []; updates = []
+        overflow_retries = 0
+        group_started = None
         self.model.train()
         while self.progress['global_step'] < target_step:
             epoch = self.progress['epoch']
@@ -102,7 +104,11 @@ class Engine:
             if not group:
                 self.progress.update(epoch=epoch+1,next_micro_batch=0)
                 continue
-            start = time.perf_counter()
+            if group_started is None:
+                group_started = time.perf_counter()
+            start = group_started
+            rng_before_group = checkpoint.capture_rng() if self.scaler.is_enabled() else None
+            micro_step_before_group = self.progress['micro_step']
             expected_tokens = sum(self.train.rows[i]['target_token_count']-1 for ids in group for i in ids)
             before = {n:p.detach().cpu().clone() for n,p in self.model.named_parameters()} if verify_update else None
             self.optimizer.zero_grad(set_to_none=True)
@@ -123,8 +129,30 @@ class Engine:
             gradient = {n:p.grad for n,p in self.model.named_parameters() if p.requires_grad}
             missing = [n for n,g in gradient.items() if g is None]
             nonfinite = [n for n,g in gradient.items() if g is not None and not torch.isfinite(g).all()]
-            if missing or nonfinite:
+            if missing:
                 raise FloatingPointError(f'Missing/nonfinite gradients: {missing}, {nonfinite}')
+            if nonfinite:
+                if not self.scaler.is_enabled() or overflow_retries >= 8:
+                    raise FloatingPointError(f'Missing/nonfinite gradients after {overflow_retries} AMP retries: {missing}, {nonfinite}')
+                old_scale = self.scaler.get_scale()
+                # unscale_ has recorded found_inf. The public GradScaler API skips
+                # this optimizer update and reduces its scale; no scheduler/data
+                # progress is counted until the identical group succeeds.
+                self.scaler.step(self.optimizer)
+                self.scaler.update()
+                new_scale = self.scaler.get_scale()
+                if not math.isfinite(new_scale) or not 0 < new_scale < old_scale:
+                    raise FloatingPointError('AMP overflow did not reduce the loss scale')
+                self.optimizer.zero_grad(set_to_none=True)
+                self.progress['micro_step'] = micro_step_before_group
+                checkpoint.restore_rng(rng_before_group)
+                overflow_retries += 1
+                self.log('amp_overflow_retry',global_step=self.progress['global_step'],
+                         epoch=epoch,next_micro_batch=cursor,micro_step=micro_step_before_group,
+                         retry=overflow_retries,old_scale=old_scale,new_scale=new_scale,
+                         nonfinite_gradients=nonfinite,optimizer_update_skipped=True,
+                         same_accumulation_group_replayed=True,rng_restored=True)
+                continue
             norm = torch.nn.utils.clip_grad_norm_(self.model.parameters(),self.cfg['max_grad_norm'],error_if_nonfinite=True)
             used_lr = self.optimizer.param_groups[0]['lr']
             old_scale = self.scaler.get_scale()
@@ -144,6 +172,8 @@ class Engine:
                    'examples':sum(len(g) for g in group),'valid_tokens':actual_tokens,'seconds':seconds,
                    'rss_bytes':psutil.Process().memory_info().rss,
                    'cuda_peak_bytes':torch.cuda.max_memory_allocated() if self.cfg['resolved_device']=='cuda' else None}
+            if overflow_retries:
+                row['amp_overflow_retries'] = overflow_retries
             if before is not None:
                 changed = [n for n,p in self.model.named_parameters() if not torch.equal(p.detach().cpu(),before[n])]
                 delta = {prefix:max(float((p.detach().cpu()-before[n]).abs().max()) for n,p in self.model.named_parameters() if n.startswith(prefix))
@@ -158,6 +188,8 @@ class Engine:
                 verify_update = False
                 del before
             self.log('optimizer_step',**row)
+            overflow_retries = 0
+            group_started = None
         return {'steps':len(timings),'step_seconds':timings,'parameter_update_checks':updates}
 
     def evaluate(self,dataset,name,checkpoint_name=None):

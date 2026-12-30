@@ -7,7 +7,7 @@ import torch
 from src.data.common import ROOT, write_json, read_json, digest
 
 
-def identity():
+def identity(corrections=False):
     paths = ('configs/data_sources.json','configs/data_preparation.json',
              'data/manifests/fleurs_train.jsonl','data/manifests/fleurs_validation.jsonl',
              'data/manifests/demand_noise.jsonl','data/manifests/validation_noisy_recipes.jsonl',
@@ -17,6 +17,10 @@ def identity():
     model = read_json(ROOT/'data/manifests/step4_model.json')
     result['pretrained_weight_sha256'] = model['local_sha256']
     result['dataset_revision'] = read_json(ROOT/'configs/data_sources.json')['fleurs']['revision']
+    if corrections:
+        from src.data.text_corrections import PATH, validate
+        validate(read_json(PATH))
+        result[PATH.relative_to(ROOT).as_posix()] = digest(PATH)
     return result
 
 
@@ -26,7 +30,9 @@ def signature(cfg):
           'resolved_precision','gradient_checkpointing','resolved_device','cpu_threads','kind','epochs',
           'train_recording_ids','validation_recording_ids','generation_max_new_tokens',
           'validation_conditions','selection_metric','train_metric_examples','eval_every_steps')
-    return copy.deepcopy({k:cfg[k] for k in keys})
+    result=copy.deepcopy({k:cfg[k] for k in keys})
+    result['text_corrections_sha256']=cfg.get('text_corrections_sha256')
+    return result
 
 
 def validate_resume_config(previous,current):
